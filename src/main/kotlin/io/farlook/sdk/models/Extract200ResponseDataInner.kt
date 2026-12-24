@@ -22,15 +22,23 @@ import com.squareup.moshi.Json
 import com.squareup.moshi.JsonClass
 
 /**
- * 
+ *
  *
  * @param url Public HTTP(S) page URL. Private/reserved addresses and embedded credentials are rejected.
- * @param title 
- * @param description 
- * @param links 
- * @param content 
- * @param rawHtml 
- * @param json 
+ * @param title
+ * @param description
+ * @param links
+ * @param content
+ * @param rawHtml
+ * @param json
+ * @param capturedAt
+ * @param author
+ * @param publishedDate
+ * @param summary Plain text, a validated structured object or null when structured output is unavailable.
+ * @param summarySource
+ * @param highlights
+ * @param highlightsSource
+ * @param sample
  */
 
 
@@ -56,10 +64,34 @@ data class Extract200ResponseDataInner (
     val rawHtml: kotlin.String? = null,
 
     @Json(name = "json")
-    val json: kotlin.Any? = null
+    val json: kotlin.Any? = null,
+
+    @Json(name = "capturedAt")
+    val capturedAt: kotlin.String? = null,
+
+    @Json(name = "author")
+    val author: kotlin.String? = null,
+
+    @Json(name = "publishedDate")
+    val publishedDate: kotlin.String? = null,
+
+    /* Plain text, a validated structured object or null when structured output is unavailable. */
+    @Json(name = "summary")
+    val summary: kotlin.Any? = null,
+
+    @Json(name = "summarySource")
+    val summarySource: kotlin.String? = null,
+
+    @Json(name = "highlights")
+    val highlights: kotlin.collections.List<kotlin.String>? = null,
+
+    @Json(name = "highlightsSource")
+    val highlightsSource: kotlin.String? = null,
+
+    @Json(name = "sample")
+    val sample: kotlin.Boolean? = null
 
 ) {
 
 
 }
-

@@ -26,6 +26,9 @@ import com.squareup.moshi.JsonClass
  * @param formats Representations returned under content. HTML is sanitized main-content HTML, not the original page.
  * @param includeRawHtml Also return the fetched, untrusted original HTML under raw_html. Never render it directly.
  * @param schema Optional bounded JSON Schema (object, arrays and primitive types; no external references).
+ * @param snapshotAsOf Latest archived version by YYYY-MM-DD at 00:00 UTC, or an exact UTC cutoff like 2025-01-01T12:00:00.000Z. No live fetch.
+ * @param summary Request a summary with true or an object. Optional bounded JSON Schema for structured results.
+ * @param highlights Request excerpts with true or an object. Set semantic to use AI.
  */
 
 
@@ -45,7 +48,19 @@ data class ExtractRequest (
 
     /* Optional bounded JSON Schema (object, arrays and primitive types; no external references). */
     @Json(name = "schema")
-    val schema: kotlin.Any? = null
+    val schema: kotlin.Any? = null,
+
+    /* Latest archived version by YYYY-MM-DD at 00:00 UTC, or an exact UTC cutoff like 2025-01-01T12:00:00.000Z. No live fetch. */
+    @Json(name = "snapshotAsOf")
+    val snapshotAsOf: kotlin.String? = null,
+
+    /* Request a summary with true or an object. Optional bounded JSON Schema for structured results. */
+    @Json(name = "summary")
+    val summary: kotlin.collections.Map<kotlin.String, kotlin.Any>? = null,
+
+    /* Request excerpts with true or an object. Set semantic to use AI. */
+    @Json(name = "highlights")
+    val highlights: kotlin.collections.Map<kotlin.String, kotlin.Any>? = null
 
 ) {
 

@@ -19,19 +19,30 @@ import java.io.IOException
 import okhttp3.Call
 import okhttp3.HttpUrl
 
+import io.farlook.sdk.models.AuthStatus200Response
 import io.farlook.sdk.models.BatchExtractRequest
 import io.farlook.sdk.models.CancelJob200Response
+import io.farlook.sdk.models.Contents200Response
+import io.farlook.sdk.models.ContentsRequest
 import io.farlook.sdk.models.CrawlRequest
+import io.farlook.sdk.models.CreateMonitor201Response
+import io.farlook.sdk.models.CreateMonitorRequest
 import io.farlook.sdk.models.Extract200Response
 import io.farlook.sdk.models.ExtractRequest
+import io.farlook.sdk.models.GetMonitor200Response
 import io.farlook.sdk.models.Jobs200Response
 import io.farlook.sdk.models.Logs200Response
 import io.farlook.sdk.models.Map202Response
 import io.farlook.sdk.models.MapRequest
+import io.farlook.sdk.models.MonitorHistory200Response
+import io.farlook.sdk.models.Monitors200Response
 import io.farlook.sdk.models.RegisterWebhookRequest
 import io.farlook.sdk.models.ResearchRequest
+import io.farlook.sdk.models.Rewind200Response
+import io.farlook.sdk.models.RewindRequest
 import io.farlook.sdk.models.Search200Response
 import io.farlook.sdk.models.SearchRequest
+import io.farlook.sdk.models.StopMonitor200Response
 import io.farlook.sdk.models.Usage200Response
 import io.farlook.sdk.models.WebhookStatus200Response
 
@@ -60,10 +71,80 @@ class FarlookApi(basePath: kotlin.String = defaultBasePath, client: Call.Factory
     }
 
     /**
+     * GET /v1/auth/status
+     * Check your API key
+     * Verify an active workspace API key and list its permissions. Credits are null without the usage scope.
+     * @return AuthStatus200Response
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     * @throws UnsupportedOperationException If the API returns an informational or redirection response
+     * @throws ClientException If the API returns a client error response
+     * @throws ServerException If the API returns a server error response
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class, UnsupportedOperationException::class, ClientException::class, ServerException::class)
+    fun authStatus() : AuthStatus200Response {
+        val localVarResponse = authStatusWithHttpInfo()
+
+        return when (localVarResponse.responseType) {
+            ResponseType.Success -> (localVarResponse as Success<*>).data as AuthStatus200Response
+            ResponseType.Informational -> throw UnsupportedOperationException("Client does not support Informational responses.")
+            ResponseType.Redirection -> throw UnsupportedOperationException("Client does not support Redirection responses.")
+            ResponseType.ClientError -> {
+                val localVarError = localVarResponse as ClientError<*>
+                throw ClientException("Client error : ${localVarError.statusCode} ${localVarError.message.orEmpty()}", localVarError.statusCode, localVarResponse)
+            }
+            ResponseType.ServerError -> {
+                val localVarError = localVarResponse as ServerError<*>
+                throw ServerException("Server error : ${localVarError.statusCode} ${localVarError.message.orEmpty()} ${localVarError.body}", localVarError.statusCode, localVarResponse)
+            }
+        }
+    }
+
+    /**
+     * GET /v1/auth/status
+     * Check your API key
+     * Verify an active workspace API key and list its permissions. Credits are null without the usage scope.
+     * @return ApiResponse<AuthStatus200Response?>
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class)
+    fun authStatusWithHttpInfo() : ApiResponse<AuthStatus200Response?> {
+        val localVariableConfig = authStatusRequestConfig()
+
+        return request<Unit, AuthStatus200Response>(
+            localVariableConfig
+        )
+    }
+
+    /**
+     * To obtain the request config of the operation authStatus
+     *
+     * @return RequestConfig
+     */
+    fun authStatusRequestConfig() : RequestConfig<Unit> {
+        val localVariableBody = null
+        val localVariableQuery: MultiValueMap = mutableMapOf()
+        val localVariableHeaders: MutableMap<String, String> = mutableMapOf()
+        localVariableHeaders["Accept"] = "application/json"
+
+        return RequestConfig(
+            method = RequestMethod.GET,
+            path = "/v1/auth/status",
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = true,
+            body = localVariableBody
+        )
+    }
+
+    /**
      * POST /v1/batch-extract
      * Extract a list of public pages
      * Creates a background job for up to 20 unique public URLs. Returns successful pages and individual failures; poll the job for results.
-     * @param batchExtractRequest 
+     * @param batchExtractRequest
      * @param idempotencyKey Use a unique key per logical operation and reuse it for retries with identical input. (optional)
      * @return Map202Response
      * @throws IllegalStateException If the request is not correctly configured
@@ -96,7 +177,7 @@ class FarlookApi(basePath: kotlin.String = defaultBasePath, client: Call.Factory
      * POST /v1/batch-extract
      * Extract a list of public pages
      * Creates a background job for up to 20 unique public URLs. Returns successful pages and individual failures; poll the job for results.
-     * @param batchExtractRequest 
+     * @param batchExtractRequest
      * @param idempotencyKey Use a unique key per logical operation and reuse it for retries with identical input. (optional)
      * @return ApiResponse<Map202Response?>
      * @throws IllegalStateException If the request is not correctly configured
@@ -115,7 +196,7 @@ class FarlookApi(basePath: kotlin.String = defaultBasePath, client: Call.Factory
     /**
      * To obtain the request config of the operation batchExtract
      *
-     * @param batchExtractRequest 
+     * @param batchExtractRequest
      * @param idempotencyKey Use a unique key per logical operation and reuse it for retries with identical input. (optional)
      * @return RequestConfig
      */
@@ -211,10 +292,88 @@ class FarlookApi(basePath: kotlin.String = defaultBasePath, client: Call.Factory
     }
 
     /**
+     * POST /v1/contents
+     * Read archived pages
+     * Read up to ten known URLs by a UTC cutoff. Normalized duplicates count once. Check statuses for missing pages. Never contacts the live site. All plans use the same credit rates. The maximum cost is reserved upfront. Missing pages are free. Local fallbacks have no AI surcharge. See usage.credits for the final cost.
+     * @param contentsRequest
+     * @param idempotencyKey Use a unique key per logical operation and reuse it for retries with identical input. (optional)
+     * @return Contents200Response
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     * @throws UnsupportedOperationException If the API returns an informational or redirection response
+     * @throws ClientException If the API returns a client error response
+     * @throws ServerException If the API returns a server error response
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class, UnsupportedOperationException::class, ClientException::class, ServerException::class)
+    fun contents(contentsRequest: ContentsRequest, idempotencyKey: kotlin.String? = null) : Contents200Response {
+        val localVarResponse = contentsWithHttpInfo(contentsRequest = contentsRequest, idempotencyKey = idempotencyKey)
+
+        return when (localVarResponse.responseType) {
+            ResponseType.Success -> (localVarResponse as Success<*>).data as Contents200Response
+            ResponseType.Informational -> throw UnsupportedOperationException("Client does not support Informational responses.")
+            ResponseType.Redirection -> throw UnsupportedOperationException("Client does not support Redirection responses.")
+            ResponseType.ClientError -> {
+                val localVarError = localVarResponse as ClientError<*>
+                throw ClientException("Client error : ${localVarError.statusCode} ${localVarError.message.orEmpty()}", localVarError.statusCode, localVarResponse)
+            }
+            ResponseType.ServerError -> {
+                val localVarError = localVarResponse as ServerError<*>
+                throw ServerException("Server error : ${localVarError.statusCode} ${localVarError.message.orEmpty()} ${localVarError.body}", localVarError.statusCode, localVarResponse)
+            }
+        }
+    }
+
+    /**
+     * POST /v1/contents
+     * Read archived pages
+     * Read up to ten known URLs by a UTC cutoff. Normalized duplicates count once. Check statuses for missing pages. Never contacts the live site. All plans use the same credit rates. The maximum cost is reserved upfront. Missing pages are free. Local fallbacks have no AI surcharge. See usage.credits for the final cost.
+     * @param contentsRequest
+     * @param idempotencyKey Use a unique key per logical operation and reuse it for retries with identical input. (optional)
+     * @return ApiResponse<Contents200Response?>
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class)
+    fun contentsWithHttpInfo(contentsRequest: ContentsRequest, idempotencyKey: kotlin.String?) : ApiResponse<Contents200Response?> {
+        val localVariableConfig = contentsRequestConfig(contentsRequest = contentsRequest, idempotencyKey = idempotencyKey)
+
+        return request<ContentsRequest, Contents200Response>(
+            localVariableConfig
+        )
+    }
+
+    /**
+     * To obtain the request config of the operation contents
+     *
+     * @param contentsRequest
+     * @param idempotencyKey Use a unique key per logical operation and reuse it for retries with identical input. (optional)
+     * @return RequestConfig
+     */
+    fun contentsRequestConfig(contentsRequest: ContentsRequest, idempotencyKey: kotlin.String?) : RequestConfig<ContentsRequest> {
+        val localVariableBody = contentsRequest
+        val localVariableQuery: MultiValueMap = mutableMapOf()
+        val localVariableHeaders: MutableMap<String, String> = mutableMapOf()
+        idempotencyKey?.apply { localVariableHeaders["Idempotency-Key"] = this.toString() }
+        localVariableHeaders["Content-Type"] = "application/json"
+        localVariableHeaders["Accept"] = "application/json"
+
+        return RequestConfig(
+            method = RequestMethod.POST,
+            path = "/v1/contents",
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = true,
+            body = localVariableBody
+        )
+    }
+
+    /**
      * POST /v1/crawl
      * Read a bounded set of site pages
      * Follows same-origin links, deduplicates URLs and keeps successful pages when others fail. max_pages limits attempted pages, not guaranteed successes. Stops starting pages after 120 seconds; an in-flight fetch can finish later. Cancellation is checked between pages.
-     * @param crawlRequest 
+     * @param crawlRequest
      * @param idempotencyKey Use a unique key per logical operation and reuse it for retries with identical input. (optional)
      * @return Map202Response
      * @throws IllegalStateException If the request is not correctly configured
@@ -247,7 +406,7 @@ class FarlookApi(basePath: kotlin.String = defaultBasePath, client: Call.Factory
      * POST /v1/crawl
      * Read a bounded set of site pages
      * Follows same-origin links, deduplicates URLs and keeps successful pages when others fail. max_pages limits attempted pages, not guaranteed successes. Stops starting pages after 120 seconds; an in-flight fetch can finish later. Cancellation is checked between pages.
-     * @param crawlRequest 
+     * @param crawlRequest
      * @param idempotencyKey Use a unique key per logical operation and reuse it for retries with identical input. (optional)
      * @return ApiResponse<Map202Response?>
      * @throws IllegalStateException If the request is not correctly configured
@@ -266,7 +425,7 @@ class FarlookApi(basePath: kotlin.String = defaultBasePath, client: Call.Factory
     /**
      * To obtain the request config of the operation crawl
      *
-     * @param crawlRequest 
+     * @param crawlRequest
      * @param idempotencyKey Use a unique key per logical operation and reuse it for retries with identical input. (optional)
      * @return RequestConfig
      */
@@ -289,10 +448,84 @@ class FarlookApi(basePath: kotlin.String = defaultBasePath, client: Call.Factory
     }
 
     /**
+     * POST /v1/monitors
+     * Schedule page or site checks
+     * Create up to 10 schedules per workspace. Identical settings return the existing monitor. Failed checks are free.
+     * @param createMonitorRequest
+     * @return CreateMonitor201Response
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     * @throws UnsupportedOperationException If the API returns an informational or redirection response
+     * @throws ClientException If the API returns a client error response
+     * @throws ServerException If the API returns a server error response
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class, UnsupportedOperationException::class, ClientException::class, ServerException::class)
+    fun createMonitor(createMonitorRequest: CreateMonitorRequest) : CreateMonitor201Response {
+        val localVarResponse = createMonitorWithHttpInfo(createMonitorRequest = createMonitorRequest)
+
+        return when (localVarResponse.responseType) {
+            ResponseType.Success -> (localVarResponse as Success<*>).data as CreateMonitor201Response
+            ResponseType.Informational -> throw UnsupportedOperationException("Client does not support Informational responses.")
+            ResponseType.Redirection -> throw UnsupportedOperationException("Client does not support Redirection responses.")
+            ResponseType.ClientError -> {
+                val localVarError = localVarResponse as ClientError<*>
+                throw ClientException("Client error : ${localVarError.statusCode} ${localVarError.message.orEmpty()}", localVarError.statusCode, localVarResponse)
+            }
+            ResponseType.ServerError -> {
+                val localVarError = localVarResponse as ServerError<*>
+                throw ServerException("Server error : ${localVarError.statusCode} ${localVarError.message.orEmpty()} ${localVarError.body}", localVarError.statusCode, localVarResponse)
+            }
+        }
+    }
+
+    /**
+     * POST /v1/monitors
+     * Schedule page or site checks
+     * Create up to 10 schedules per workspace. Identical settings return the existing monitor. Failed checks are free.
+     * @param createMonitorRequest
+     * @return ApiResponse<CreateMonitor201Response?>
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class)
+    fun createMonitorWithHttpInfo(createMonitorRequest: CreateMonitorRequest) : ApiResponse<CreateMonitor201Response?> {
+        val localVariableConfig = createMonitorRequestConfig(createMonitorRequest = createMonitorRequest)
+
+        return request<CreateMonitorRequest, CreateMonitor201Response>(
+            localVariableConfig
+        )
+    }
+
+    /**
+     * To obtain the request config of the operation createMonitor
+     *
+     * @param createMonitorRequest
+     * @return RequestConfig
+     */
+    fun createMonitorRequestConfig(createMonitorRequest: CreateMonitorRequest) : RequestConfig<CreateMonitorRequest> {
+        val localVariableBody = createMonitorRequest
+        val localVariableQuery: MultiValueMap = mutableMapOf()
+        val localVariableHeaders: MutableMap<String, String> = mutableMapOf()
+        localVariableHeaders["Content-Type"] = "application/json"
+        localVariableHeaders["Accept"] = "application/json"
+
+        return RequestConfig(
+            method = RequestMethod.POST,
+            path = "/v1/monitors",
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = true,
+            body = localVariableBody
+        )
+    }
+
+    /**
      * POST /v1/extract
      * Turn a page into readable content
-     * Fetches one public HTML page and extracts its main content. Optional schema requests structured JSON from the configured model. No JavaScript rendering, browser interactions, PDF/OCR or external-provider fallback.
-     * @param extractRequest 
+     * Extracts a public page or supported document, including PDFs with a text layer. A configured renderer can retry dynamic pages. Optional schema requests structured JSON after extraction. Browser actions and OCR are unavailable. Set snapshotAsOf for archive-only extraction with optional summary and highlights. All plans use the same credit rates. The maximum cost is reserved upfront. Missing pages are free. Local fallbacks have no AI surcharge. See usage.credits for the final cost.
+     * @param extractRequest
      * @param idempotencyKey Use a unique key per logical operation and reuse it for retries with identical input. (optional)
      * @return Extract200Response
      * @throws IllegalStateException If the request is not correctly configured
@@ -324,8 +557,8 @@ class FarlookApi(basePath: kotlin.String = defaultBasePath, client: Call.Factory
     /**
      * POST /v1/extract
      * Turn a page into readable content
-     * Fetches one public HTML page and extracts its main content. Optional schema requests structured JSON from the configured model. No JavaScript rendering, browser interactions, PDF/OCR or external-provider fallback.
-     * @param extractRequest 
+     * Extracts a public page or supported document, including PDFs with a text layer. A configured renderer can retry dynamic pages. Optional schema requests structured JSON after extraction. Browser actions and OCR are unavailable. Set snapshotAsOf for archive-only extraction with optional summary and highlights. All plans use the same credit rates. The maximum cost is reserved upfront. Missing pages are free. Local fallbacks have no AI surcharge. See usage.credits for the final cost.
+     * @param extractRequest
      * @param idempotencyKey Use a unique key per logical operation and reuse it for retries with identical input. (optional)
      * @return ApiResponse<Extract200Response?>
      * @throws IllegalStateException If the request is not correctly configured
@@ -344,7 +577,7 @@ class FarlookApi(basePath: kotlin.String = defaultBasePath, client: Call.Factory
     /**
      * To obtain the request config of the operation extract
      *
-     * @param extractRequest 
+     * @param extractRequest
      * @param idempotencyKey Use a unique key per logical operation and reuse it for retries with identical input. (optional)
      * @return RequestConfig
      */
@@ -359,6 +592,79 @@ class FarlookApi(basePath: kotlin.String = defaultBasePath, client: Call.Factory
         return RequestConfig(
             method = RequestMethod.POST,
             path = "/v1/extract",
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = true,
+            body = localVariableBody
+        )
+    }
+
+    /**
+     * GET /v1/monitors/{id}
+     * Inspect a monitor and its pages
+     * Read the latest status, alert channels and discovered page schedules for a workspace monitor.
+     * @param id Monitor ID returned by creation or listing.
+     * @return GetMonitor200Response
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     * @throws UnsupportedOperationException If the API returns an informational or redirection response
+     * @throws ClientException If the API returns a client error response
+     * @throws ServerException If the API returns a server error response
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class, UnsupportedOperationException::class, ClientException::class, ServerException::class)
+    fun getMonitor(id: kotlin.String) : GetMonitor200Response {
+        val localVarResponse = getMonitorWithHttpInfo(id = id)
+
+        return when (localVarResponse.responseType) {
+            ResponseType.Success -> (localVarResponse as Success<*>).data as GetMonitor200Response
+            ResponseType.Informational -> throw UnsupportedOperationException("Client does not support Informational responses.")
+            ResponseType.Redirection -> throw UnsupportedOperationException("Client does not support Redirection responses.")
+            ResponseType.ClientError -> {
+                val localVarError = localVarResponse as ClientError<*>
+                throw ClientException("Client error : ${localVarError.statusCode} ${localVarError.message.orEmpty()}", localVarError.statusCode, localVarResponse)
+            }
+            ResponseType.ServerError -> {
+                val localVarError = localVarResponse as ServerError<*>
+                throw ServerException("Server error : ${localVarError.statusCode} ${localVarError.message.orEmpty()} ${localVarError.body}", localVarError.statusCode, localVarResponse)
+            }
+        }
+    }
+
+    /**
+     * GET /v1/monitors/{id}
+     * Inspect a monitor and its pages
+     * Read the latest status, alert channels and discovered page schedules for a workspace monitor.
+     * @param id Monitor ID returned by creation or listing.
+     * @return ApiResponse<GetMonitor200Response?>
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class)
+    fun getMonitorWithHttpInfo(id: kotlin.String) : ApiResponse<GetMonitor200Response?> {
+        val localVariableConfig = getMonitorRequestConfig(id = id)
+
+        return request<Unit, GetMonitor200Response>(
+            localVariableConfig
+        )
+    }
+
+    /**
+     * To obtain the request config of the operation getMonitor
+     *
+     * @param id Monitor ID returned by creation or listing.
+     * @return RequestConfig
+     */
+    fun getMonitorRequestConfig(id: kotlin.String) : RequestConfig<Unit> {
+        val localVariableBody = null
+        val localVariableQuery: MultiValueMap = mutableMapOf()
+        val localVariableHeaders: MutableMap<String, String> = mutableMapOf()
+        localVariableHeaders["Accept"] = "application/json"
+
+        return RequestConfig(
+            method = RequestMethod.GET,
+            path = "/v1/monitors/{id}".replace("{"+"id"+"}", encodeURIComponent(id.toString())),
             query = localVariableQuery,
             headers = localVariableHeaders,
             requiresAuthentication = true,
@@ -584,7 +890,11 @@ class FarlookApi(basePath: kotlin.String = defaultBasePath, client: Call.Factory
          @Json(name = "map") map("map"),
          @Json(name = "crawl") crawl("crawl"),
          @Json(name = "research") research("research"),
-         @Json(name = "batch_extract") batch_extract("batch_extract");
+         @Json(name = "batch_extract") batch_extract("batch_extract"),
+         @Json(name = "website_to_markdown") website_to_markdown("website_to_markdown"),
+         @Json(name = "ai_readiness") ai_readiness("ai_readiness"),
+         @Json(name = "rewind") rewind("rewind"),
+         @Json(name = "contents") contents("contents");
 
         /**
          * Override [toString()] to avoid using the enum variable name as the value, and instead use
@@ -696,7 +1006,7 @@ class FarlookApi(basePath: kotlin.String = defaultBasePath, client: Call.Factory
      * POST /v1/map
      * Discover page and sitemap URLs
      * Discovers page links and same-origin sitemap URLs, including robots.txt directives and nested sitemaps. Accepts a page or sitemap URL. Returns at most 500 URLs; processes at most 5 sitemap documents and 8 total fetches within 45 seconds. Page links can include external URLs; sitemap fetches stay on the exact origin. Results are bounded, not a guaranteed complete site inventory.
-     * @param mapRequest 
+     * @param mapRequest
      * @param idempotencyKey Use a unique key per logical operation and reuse it for retries with identical input. (optional)
      * @return Map202Response
      * @throws IllegalStateException If the request is not correctly configured
@@ -729,7 +1039,7 @@ class FarlookApi(basePath: kotlin.String = defaultBasePath, client: Call.Factory
      * POST /v1/map
      * Discover page and sitemap URLs
      * Discovers page links and same-origin sitemap URLs, including robots.txt directives and nested sitemaps. Accepts a page or sitemap URL. Returns at most 500 URLs; processes at most 5 sitemap documents and 8 total fetches within 45 seconds. Page links can include external URLs; sitemap fetches stay on the exact origin. Results are bounded, not a guaranteed complete site inventory.
-     * @param mapRequest 
+     * @param mapRequest
      * @param idempotencyKey Use a unique key per logical operation and reuse it for retries with identical input. (optional)
      * @return ApiResponse<Map202Response?>
      * @throws IllegalStateException If the request is not correctly configured
@@ -748,7 +1058,7 @@ class FarlookApi(basePath: kotlin.String = defaultBasePath, client: Call.Factory
     /**
      * To obtain the request config of the operation map
      *
-     * @param mapRequest 
+     * @param mapRequest
      * @param idempotencyKey Use a unique key per logical operation and reuse it for retries with identical input. (optional)
      * @return RequestConfig
      */
@@ -771,11 +1081,162 @@ class FarlookApi(basePath: kotlin.String = defaultBasePath, client: Call.Factory
     }
 
     /**
+     * GET /v1/monitors/{id}/history
+     * Read change history and alert status
+     * Read up to 50 changes per page from the last 365 days, newest first. Use next_before for older changes.
+     * @param id Monitor ID returned by creation or listing.
+     * @param before Exclusive cursor from next_before. (optional)
+     * @return MonitorHistory200Response
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     * @throws UnsupportedOperationException If the API returns an informational or redirection response
+     * @throws ClientException If the API returns a client error response
+     * @throws ServerException If the API returns a server error response
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class, UnsupportedOperationException::class, ClientException::class, ServerException::class)
+    fun monitorHistory(id: kotlin.String, before: kotlin.Int? = null) : MonitorHistory200Response {
+        val localVarResponse = monitorHistoryWithHttpInfo(id = id, before = before)
+
+        return when (localVarResponse.responseType) {
+            ResponseType.Success -> (localVarResponse as Success<*>).data as MonitorHistory200Response
+            ResponseType.Informational -> throw UnsupportedOperationException("Client does not support Informational responses.")
+            ResponseType.Redirection -> throw UnsupportedOperationException("Client does not support Redirection responses.")
+            ResponseType.ClientError -> {
+                val localVarError = localVarResponse as ClientError<*>
+                throw ClientException("Client error : ${localVarError.statusCode} ${localVarError.message.orEmpty()}", localVarError.statusCode, localVarResponse)
+            }
+            ResponseType.ServerError -> {
+                val localVarError = localVarResponse as ServerError<*>
+                throw ServerException("Server error : ${localVarError.statusCode} ${localVarError.message.orEmpty()} ${localVarError.body}", localVarError.statusCode, localVarResponse)
+            }
+        }
+    }
+
+    /**
+     * GET /v1/monitors/{id}/history
+     * Read change history and alert status
+     * Read up to 50 changes per page from the last 365 days, newest first. Use next_before for older changes.
+     * @param id Monitor ID returned by creation or listing.
+     * @param before Exclusive cursor from next_before. (optional)
+     * @return ApiResponse<MonitorHistory200Response?>
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class)
+    fun monitorHistoryWithHttpInfo(id: kotlin.String, before: kotlin.Int?) : ApiResponse<MonitorHistory200Response?> {
+        val localVariableConfig = monitorHistoryRequestConfig(id = id, before = before)
+
+        return request<Unit, MonitorHistory200Response>(
+            localVariableConfig
+        )
+    }
+
+    /**
+     * To obtain the request config of the operation monitorHistory
+     *
+     * @param id Monitor ID returned by creation or listing.
+     * @param before Exclusive cursor from next_before. (optional)
+     * @return RequestConfig
+     */
+    fun monitorHistoryRequestConfig(id: kotlin.String, before: kotlin.Int?) : RequestConfig<Unit> {
+        val localVariableBody = null
+        val localVariableQuery: MultiValueMap = mutableMapOf<kotlin.String, kotlin.collections.List<kotlin.String>>()
+            .apply {
+                if (before != null) {
+                    put("before", listOf(before.toString()))
+                }
+            }
+        val localVariableHeaders: MutableMap<String, String> = mutableMapOf()
+        localVariableHeaders["Accept"] = "application/json"
+
+        return RequestConfig(
+            method = RequestMethod.GET,
+            path = "/v1/monitors/{id}/history".replace("{"+"id"+"}", encodeURIComponent(id.toString())),
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = true,
+            body = localVariableBody
+        )
+    }
+
+    /**
+     * GET /v1/monitors
+     * List workspace monitors
+     * Read schedules and their latest check status, ordered by URL.
+     * @return Monitors200Response
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     * @throws UnsupportedOperationException If the API returns an informational or redirection response
+     * @throws ClientException If the API returns a client error response
+     * @throws ServerException If the API returns a server error response
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class, UnsupportedOperationException::class, ClientException::class, ServerException::class)
+    fun monitors() : Monitors200Response {
+        val localVarResponse = monitorsWithHttpInfo()
+
+        return when (localVarResponse.responseType) {
+            ResponseType.Success -> (localVarResponse as Success<*>).data as Monitors200Response
+            ResponseType.Informational -> throw UnsupportedOperationException("Client does not support Informational responses.")
+            ResponseType.Redirection -> throw UnsupportedOperationException("Client does not support Redirection responses.")
+            ResponseType.ClientError -> {
+                val localVarError = localVarResponse as ClientError<*>
+                throw ClientException("Client error : ${localVarError.statusCode} ${localVarError.message.orEmpty()}", localVarError.statusCode, localVarResponse)
+            }
+            ResponseType.ServerError -> {
+                val localVarError = localVarResponse as ServerError<*>
+                throw ServerException("Server error : ${localVarError.statusCode} ${localVarError.message.orEmpty()} ${localVarError.body}", localVarError.statusCode, localVarResponse)
+            }
+        }
+    }
+
+    /**
+     * GET /v1/monitors
+     * List workspace monitors
+     * Read schedules and their latest check status, ordered by URL.
+     * @return ApiResponse<Monitors200Response?>
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class)
+    fun monitorsWithHttpInfo() : ApiResponse<Monitors200Response?> {
+        val localVariableConfig = monitorsRequestConfig()
+
+        return request<Unit, Monitors200Response>(
+            localVariableConfig
+        )
+    }
+
+    /**
+     * To obtain the request config of the operation monitors
+     *
+     * @return RequestConfig
+     */
+    fun monitorsRequestConfig() : RequestConfig<Unit> {
+        val localVariableBody = null
+        val localVariableQuery: MultiValueMap = mutableMapOf()
+        val localVariableHeaders: MutableMap<String, String> = mutableMapOf()
+        localVariableHeaders["Accept"] = "application/json"
+
+        return RequestConfig(
+            method = RequestMethod.GET,
+            path = "/v1/monitors",
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = true,
+            body = localVariableBody
+        )
+    }
+
+    /**
      * POST /v1/jobs/{id}/webhook
      * Register a completion webhook
      * Register one public HTTPS callback per job. A terminal job is delivered with a signed status notification, with up to five attempts.
      * @param id Job ID returned by map, crawl, batch extract or research.
-     * @param registerWebhookRequest 
+     * @param registerWebhookRequest
      * @param idempotencyKey Use a unique key per logical operation and reuse it for retries with identical input. (optional)
      * @return WebhookStatus200Response
      * @throws IllegalStateException If the request is not correctly configured
@@ -809,7 +1270,7 @@ class FarlookApi(basePath: kotlin.String = defaultBasePath, client: Call.Factory
      * Register a completion webhook
      * Register one public HTTPS callback per job. A terminal job is delivered with a signed status notification, with up to five attempts.
      * @param id Job ID returned by map, crawl, batch extract or research.
-     * @param registerWebhookRequest 
+     * @param registerWebhookRequest
      * @param idempotencyKey Use a unique key per logical operation and reuse it for retries with identical input. (optional)
      * @return ApiResponse<WebhookStatus200Response?>
      * @throws IllegalStateException If the request is not correctly configured
@@ -829,7 +1290,7 @@ class FarlookApi(basePath: kotlin.String = defaultBasePath, client: Call.Factory
      * To obtain the request config of the operation registerWebhook
      *
      * @param id Job ID returned by map, crawl, batch extract or research.
-     * @param registerWebhookRequest 
+     * @param registerWebhookRequest
      * @param idempotencyKey Use a unique key per logical operation and reuse it for retries with identical input. (optional)
      * @return RequestConfig
      */
@@ -854,8 +1315,8 @@ class FarlookApi(basePath: kotlin.String = defaultBasePath, client: Call.Factory
     /**
      * POST /v1/research
      * Generate a source-linked report
-     * Searches for up to 10 source URLs for mini or 20 for pro, then extracts their main text before report generation. The maximum is reserved upfront; unused credits are returned after settlement. Up to four extractions run concurrently within a 120-second source budget. Failed sources are excluded and listed in source_errors; if none succeed, the job fails and its reservation is refunded. The model receives at most 6,000 characters per successful page. evidence_type is extracted_pages. Citation identifiers are checked; this is not independent fact verification or iterative research.
-     * @param researchRequest 
+     * Searches for up to 10 source URLs in either mode, then extracts their main text before report generation. The maximum is reserved upfront; unused credits are returned after settlement. Up to four extractions run concurrently within a 120-second source budget. Failed sources are excluded and listed in source_errors; if none succeed, the job fails and its reservation is refunded. The model receives at most 6,000 characters per successful page. evidence_type is extracted_pages. Citation identifiers are checked; this is not independent fact verification or iterative research.
+     * @param researchRequest
      * @param idempotencyKey Use a unique key per logical operation and reuse it for retries with identical input. (optional)
      * @return Map202Response
      * @throws IllegalStateException If the request is not correctly configured
@@ -887,8 +1348,8 @@ class FarlookApi(basePath: kotlin.String = defaultBasePath, client: Call.Factory
     /**
      * POST /v1/research
      * Generate a source-linked report
-     * Searches for up to 10 source URLs for mini or 20 for pro, then extracts their main text before report generation. The maximum is reserved upfront; unused credits are returned after settlement. Up to four extractions run concurrently within a 120-second source budget. Failed sources are excluded and listed in source_errors; if none succeed, the job fails and its reservation is refunded. The model receives at most 6,000 characters per successful page. evidence_type is extracted_pages. Citation identifiers are checked; this is not independent fact verification or iterative research.
-     * @param researchRequest 
+     * Searches for up to 10 source URLs in either mode, then extracts their main text before report generation. The maximum is reserved upfront; unused credits are returned after settlement. Up to four extractions run concurrently within a 120-second source budget. Failed sources are excluded and listed in source_errors; if none succeed, the job fails and its reservation is refunded. The model receives at most 6,000 characters per successful page. evidence_type is extracted_pages. Citation identifiers are checked; this is not independent fact verification or iterative research.
+     * @param researchRequest
      * @param idempotencyKey Use a unique key per logical operation and reuse it for retries with identical input. (optional)
      * @return ApiResponse<Map202Response?>
      * @throws IllegalStateException If the request is not correctly configured
@@ -907,7 +1368,7 @@ class FarlookApi(basePath: kotlin.String = defaultBasePath, client: Call.Factory
     /**
      * To obtain the request config of the operation research
      *
-     * @param researchRequest 
+     * @param researchRequest
      * @param idempotencyKey Use a unique key per logical operation and reuse it for retries with identical input. (optional)
      * @return RequestConfig
      */
@@ -930,10 +1391,88 @@ class FarlookApi(basePath: kotlin.String = defaultBasePath, client: Call.Factory
     }
 
     /**
+     * POST /v1/rewind
+     * Inspect page history
+     * Read one archived URL with snapshotAsOf. For diff add compareAsOf and formats [\&quot;diff\&quot;]. For recent capture dates use formats [\&quot;timeline\&quot;] alone. Coverage is limited to the three latest eligible collections per cutoff. All plans use the same credit rates. The maximum cost is reserved upfront. Missing pages are free. Local fallbacks have no AI surcharge. See usage.credits for the final cost.
+     * @param rewindRequest
+     * @param idempotencyKey Use a unique key per logical operation and reuse it for retries with identical input. (optional)
+     * @return Rewind200Response
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     * @throws UnsupportedOperationException If the API returns an informational or redirection response
+     * @throws ClientException If the API returns a client error response
+     * @throws ServerException If the API returns a server error response
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class, UnsupportedOperationException::class, ClientException::class, ServerException::class)
+    fun rewind(rewindRequest: RewindRequest, idempotencyKey: kotlin.String? = null) : Rewind200Response {
+        val localVarResponse = rewindWithHttpInfo(rewindRequest = rewindRequest, idempotencyKey = idempotencyKey)
+
+        return when (localVarResponse.responseType) {
+            ResponseType.Success -> (localVarResponse as Success<*>).data as Rewind200Response
+            ResponseType.Informational -> throw UnsupportedOperationException("Client does not support Informational responses.")
+            ResponseType.Redirection -> throw UnsupportedOperationException("Client does not support Redirection responses.")
+            ResponseType.ClientError -> {
+                val localVarError = localVarResponse as ClientError<*>
+                throw ClientException("Client error : ${localVarError.statusCode} ${localVarError.message.orEmpty()}", localVarError.statusCode, localVarResponse)
+            }
+            ResponseType.ServerError -> {
+                val localVarError = localVarResponse as ServerError<*>
+                throw ServerException("Server error : ${localVarError.statusCode} ${localVarError.message.orEmpty()} ${localVarError.body}", localVarError.statusCode, localVarResponse)
+            }
+        }
+    }
+
+    /**
+     * POST /v1/rewind
+     * Inspect page history
+     * Read one archived URL with snapshotAsOf. For diff add compareAsOf and formats [\&quot;diff\&quot;]. For recent capture dates use formats [\&quot;timeline\&quot;] alone. Coverage is limited to the three latest eligible collections per cutoff. All plans use the same credit rates. The maximum cost is reserved upfront. Missing pages are free. Local fallbacks have no AI surcharge. See usage.credits for the final cost.
+     * @param rewindRequest
+     * @param idempotencyKey Use a unique key per logical operation and reuse it for retries with identical input. (optional)
+     * @return ApiResponse<Rewind200Response?>
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class)
+    fun rewindWithHttpInfo(rewindRequest: RewindRequest, idempotencyKey: kotlin.String?) : ApiResponse<Rewind200Response?> {
+        val localVariableConfig = rewindRequestConfig(rewindRequest = rewindRequest, idempotencyKey = idempotencyKey)
+
+        return request<RewindRequest, Rewind200Response>(
+            localVariableConfig
+        )
+    }
+
+    /**
+     * To obtain the request config of the operation rewind
+     *
+     * @param rewindRequest
+     * @param idempotencyKey Use a unique key per logical operation and reuse it for retries with identical input. (optional)
+     * @return RequestConfig
+     */
+    fun rewindRequestConfig(rewindRequest: RewindRequest, idempotencyKey: kotlin.String?) : RequestConfig<RewindRequest> {
+        val localVariableBody = rewindRequest
+        val localVariableQuery: MultiValueMap = mutableMapOf()
+        val localVariableHeaders: MutableMap<String, String> = mutableMapOf()
+        idempotencyKey?.apply { localVariableHeaders["Idempotency-Key"] = this.toString() }
+        localVariableHeaders["Content-Type"] = "application/json"
+        localVariableHeaders["Accept"] = "application/json"
+
+        return RequestConfig(
+            method = RequestMethod.POST,
+            path = "/v1/rewind",
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = true,
+            body = localVariableBody
+        )
+    }
+
+    /**
      * POST /v1/search
      * Find pages across the web
-     * Returns ranked search results and formatted search excerpts. Basic and advanced use the same backend. Requested results are billed in blocks of ten.
-     * @param searchRequest 
+     * Returns up to 10 ranked search results and formatted excerpts. Basic and advanced use the same backend and price.
+     * @param searchRequest
      * @param idempotencyKey Use a unique key per logical operation and reuse it for retries with identical input. (optional)
      * @return Search200Response
      * @throws IllegalStateException If the request is not correctly configured
@@ -965,8 +1504,8 @@ class FarlookApi(basePath: kotlin.String = defaultBasePath, client: Call.Factory
     /**
      * POST /v1/search
      * Find pages across the web
-     * Returns ranked search results and formatted search excerpts. Basic and advanced use the same backend. Requested results are billed in blocks of ten.
-     * @param searchRequest 
+     * Returns up to 10 ranked search results and formatted excerpts. Basic and advanced use the same backend and price.
+     * @param searchRequest
      * @param idempotencyKey Use a unique key per logical operation and reuse it for retries with identical input. (optional)
      * @return ApiResponse<Search200Response?>
      * @throws IllegalStateException If the request is not correctly configured
@@ -985,7 +1524,7 @@ class FarlookApi(basePath: kotlin.String = defaultBasePath, client: Call.Factory
     /**
      * To obtain the request config of the operation search
      *
-     * @param searchRequest 
+     * @param searchRequest
      * @param idempotencyKey Use a unique key per logical operation and reuse it for retries with identical input. (optional)
      * @return RequestConfig
      */
@@ -1000,6 +1539,79 @@ class FarlookApi(basePath: kotlin.String = defaultBasePath, client: Call.Factory
         return RequestConfig(
             method = RequestMethod.POST,
             path = "/v1/search",
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = true,
+            body = localVariableBody
+        )
+    }
+
+    /**
+     * DELETE /v1/monitors/{id}
+     * Stop a monitor and delete its history
+     * Permanently delete the schedule, snapshots, history and pending notifications.
+     * @param id Monitor ID returned by creation or listing.
+     * @return StopMonitor200Response
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     * @throws UnsupportedOperationException If the API returns an informational or redirection response
+     * @throws ClientException If the API returns a client error response
+     * @throws ServerException If the API returns a server error response
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class, UnsupportedOperationException::class, ClientException::class, ServerException::class)
+    fun stopMonitor(id: kotlin.String) : StopMonitor200Response {
+        val localVarResponse = stopMonitorWithHttpInfo(id = id)
+
+        return when (localVarResponse.responseType) {
+            ResponseType.Success -> (localVarResponse as Success<*>).data as StopMonitor200Response
+            ResponseType.Informational -> throw UnsupportedOperationException("Client does not support Informational responses.")
+            ResponseType.Redirection -> throw UnsupportedOperationException("Client does not support Redirection responses.")
+            ResponseType.ClientError -> {
+                val localVarError = localVarResponse as ClientError<*>
+                throw ClientException("Client error : ${localVarError.statusCode} ${localVarError.message.orEmpty()}", localVarError.statusCode, localVarResponse)
+            }
+            ResponseType.ServerError -> {
+                val localVarError = localVarResponse as ServerError<*>
+                throw ServerException("Server error : ${localVarError.statusCode} ${localVarError.message.orEmpty()} ${localVarError.body}", localVarError.statusCode, localVarResponse)
+            }
+        }
+    }
+
+    /**
+     * DELETE /v1/monitors/{id}
+     * Stop a monitor and delete its history
+     * Permanently delete the schedule, snapshots, history and pending notifications.
+     * @param id Monitor ID returned by creation or listing.
+     * @return ApiResponse<StopMonitor200Response?>
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class)
+    fun stopMonitorWithHttpInfo(id: kotlin.String) : ApiResponse<StopMonitor200Response?> {
+        val localVariableConfig = stopMonitorRequestConfig(id = id)
+
+        return request<Unit, StopMonitor200Response>(
+            localVariableConfig
+        )
+    }
+
+    /**
+     * To obtain the request config of the operation stopMonitor
+     *
+     * @param id Monitor ID returned by creation or listing.
+     * @return RequestConfig
+     */
+    fun stopMonitorRequestConfig(id: kotlin.String) : RequestConfig<Unit> {
+        val localVariableBody = null
+        val localVariableQuery: MultiValueMap = mutableMapOf()
+        val localVariableHeaders: MutableMap<String, String> = mutableMapOf()
+        localVariableHeaders["Accept"] = "application/json"
+
+        return RequestConfig(
+            method = RequestMethod.DELETE,
+            path = "/v1/monitors/{id}".replace("{"+"id"+"}", encodeURIComponent(id.toString())),
             query = localVariableQuery,
             headers = localVariableHeaders,
             requiresAuthentication = true,

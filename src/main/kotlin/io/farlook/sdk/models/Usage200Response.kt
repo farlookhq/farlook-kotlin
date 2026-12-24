@@ -20,12 +20,15 @@ import com.squareup.moshi.Json
 import com.squareup.moshi.JsonClass
 
 /**
- * 
  *
- * @param credits 
- * @param currency 
- * @param usdBalanceCents 
- * @param plan 
+ *
+ * @param credits
+ * @param currency
+ * @param usdBalanceCents
+ * @param plan
+ * @param keyExpiresAt
+ * @param keyCreditLimit Lifetime credit limit, or null for unlimited keys.
+ * @param keyCreditsUsed Includes pending reservations. Null for unlimited keys.
  */
 
 
@@ -41,12 +44,23 @@ data class Usage200Response (
     val usdBalanceCents: kotlin.Int,
 
     @Json(name = "plan")
-    val plan: kotlin.String
+    val plan: kotlin.String,
+
+    @Json(name = "key_expires_at")
+    val keyExpiresAt: java.time.OffsetDateTime?,
+
+    /* Lifetime credit limit, or null for unlimited keys. */
+    @Json(name = "key_credit_limit")
+    val keyCreditLimit: kotlin.Int?,
+
+    /* Includes pending reservations. Null for unlimited keys. */
+    @Json(name = "key_credits_used")
+    val keyCreditsUsed: kotlin.Int?
 
 ) {
 
     /**
-     * 
+     *
      *
      * Values: USD
      */
@@ -56,4 +70,3 @@ data class Usage200Response (
     }
 
 }
-
