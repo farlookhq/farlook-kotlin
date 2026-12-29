@@ -522,6 +522,545 @@ class FarlookApi(basePath: kotlin.String = defaultBasePath, client: Call.Factory
     }
 
     /**
+     * POST /v1/data/{platform}/{method}
+     * Call a Farlook Data method
+     * Check the scope and availability in GET /v1/data/methods/{platform}/{method}. Only methods marked Available accept live requests. Start allows 50 successful Social requests per workspace per UTC month, including pages. Reuse cursors with the same input. Replays outside the permitted retention period return 409.
+     * @param platform Platform identifier, e.g. twitter.
+     * @param method Method identifier, e.g. profile.
+     * @param requestBody
+     * @param idempotencyKey Use a unique key per logical operation and reuse it for retries with identical input. (optional)
+     * @return kotlin.collections.Map<kotlin.String, kotlin.Any>
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     * @throws UnsupportedOperationException If the API returns an informational or redirection response
+     * @throws ClientException If the API returns a client error response
+     * @throws ServerException If the API returns a server error response
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class, UnsupportedOperationException::class, ClientException::class, ServerException::class)
+    fun dataCall(platform: kotlin.String, method: kotlin.String, requestBody: kotlin.collections.Map<kotlin.String, kotlin.Any>, idempotencyKey: kotlin.String? = null) : kotlin.collections.Map<kotlin.String, kotlin.Any> {
+        val localVarResponse = dataCallWithHttpInfo(platform = platform, method = method, requestBody = requestBody, idempotencyKey = idempotencyKey)
+
+        return when (localVarResponse.responseType) {
+            ResponseType.Success -> (localVarResponse as Success<*>).data as kotlin.collections.Map<kotlin.String, kotlin.Any>
+            ResponseType.Informational -> throw UnsupportedOperationException("Client does not support Informational responses.")
+            ResponseType.Redirection -> throw UnsupportedOperationException("Client does not support Redirection responses.")
+            ResponseType.ClientError -> {
+                val localVarError = localVarResponse as ClientError<*>
+                throw ClientException("Client error : ${localVarError.statusCode} ${localVarError.message.orEmpty()}", localVarError.statusCode, localVarResponse)
+            }
+            ResponseType.ServerError -> {
+                val localVarError = localVarResponse as ServerError<*>
+                throw ServerException("Server error : ${localVarError.statusCode} ${localVarError.message.orEmpty()} ${localVarError.body}", localVarError.statusCode, localVarResponse)
+            }
+        }
+    }
+
+    /**
+     * POST /v1/data/{platform}/{method}
+     * Call a Farlook Data method
+     * Check the scope and availability in GET /v1/data/methods/{platform}/{method}. Only methods marked Available accept live requests. Start allows 50 successful Social requests per workspace per UTC month, including pages. Reuse cursors with the same input. Replays outside the permitted retention period return 409.
+     * @param platform Platform identifier, e.g. twitter.
+     * @param method Method identifier, e.g. profile.
+     * @param requestBody
+     * @param idempotencyKey Use a unique key per logical operation and reuse it for retries with identical input. (optional)
+     * @return ApiResponse<kotlin.collections.Map<kotlin.String, kotlin.Any>?>
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class)
+    fun dataCallWithHttpInfo(platform: kotlin.String, method: kotlin.String, requestBody: kotlin.collections.Map<kotlin.String, kotlin.Any>, idempotencyKey: kotlin.String?) : ApiResponse<kotlin.collections.Map<kotlin.String, kotlin.Any>?> {
+        val localVariableConfig = dataCallRequestConfig(platform = platform, method = method, requestBody = requestBody, idempotencyKey = idempotencyKey)
+
+        return request<kotlin.collections.Map<kotlin.String, kotlin.Any>, kotlin.collections.Map<kotlin.String, kotlin.Any>>(
+            localVariableConfig
+        )
+    }
+
+    /**
+     * To obtain the request config of the operation dataCall
+     *
+     * @param platform Platform identifier, e.g. twitter.
+     * @param method Method identifier, e.g. profile.
+     * @param requestBody
+     * @param idempotencyKey Use a unique key per logical operation and reuse it for retries with identical input. (optional)
+     * @return RequestConfig
+     */
+    fun dataCallRequestConfig(platform: kotlin.String, method: kotlin.String, requestBody: kotlin.collections.Map<kotlin.String, kotlin.Any>, idempotencyKey: kotlin.String?) : RequestConfig<kotlin.collections.Map<kotlin.String, kotlin.Any>> {
+        val localVariableBody = requestBody
+        val localVariableQuery: MultiValueMap = mutableMapOf()
+        val localVariableHeaders: MutableMap<String, String> = mutableMapOf()
+        idempotencyKey?.apply { localVariableHeaders["Idempotency-Key"] = this.toString() }
+        localVariableHeaders["Content-Type"] = "application/json"
+        localVariableHeaders["Accept"] = "application/json"
+
+        return RequestConfig(
+            method = RequestMethod.POST,
+            path = "/v1/data/{platform}/{method}".replace("{"+"platform"+"}", platform.also { require(it.matches(Regex("[a-z][a-z0-9_]{0,39}"))) { "Invalid Data platform" } }).replace("{"+"method"+"}", method.also { require(it.matches(Regex("[a-z][a-z0-9_]{0,79}"))) { "Invalid Data method" } }),
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = true,
+            body = localVariableBody
+        )
+    }
+
+    /**
+     * GET /v1/data/categories
+     * Read Data categories
+     * List the categories visible to this key. Filter by category, platform or search text.
+     * @param category Catalog category. (optional)
+     * @param platform Catalog platform. (optional)
+     * @param q Catalog q. (optional)
+     * @param limit Catalog limit. (optional)
+     * @param cursor Catalog cursor. (optional)
+     * @return kotlin.collections.Map<kotlin.String, kotlin.Any>
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     * @throws UnsupportedOperationException If the API returns an informational or redirection response
+     * @throws ClientException If the API returns a client error response
+     * @throws ServerException If the API returns a server error response
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class, UnsupportedOperationException::class, ClientException::class, ServerException::class)
+    fun dataCategories(category: kotlin.String? = null, platform: kotlin.String? = null, q: kotlin.String? = null, limit: kotlin.Int? = null, cursor: kotlin.String? = null) : kotlin.collections.Map<kotlin.String, kotlin.Any> {
+        val localVarResponse = dataCategoriesWithHttpInfo(category = category, platform = platform, q = q, limit = limit, cursor = cursor)
+
+        return when (localVarResponse.responseType) {
+            ResponseType.Success -> (localVarResponse as Success<*>).data as kotlin.collections.Map<kotlin.String, kotlin.Any>
+            ResponseType.Informational -> throw UnsupportedOperationException("Client does not support Informational responses.")
+            ResponseType.Redirection -> throw UnsupportedOperationException("Client does not support Redirection responses.")
+            ResponseType.ClientError -> {
+                val localVarError = localVarResponse as ClientError<*>
+                throw ClientException("Client error : ${localVarError.statusCode} ${localVarError.message.orEmpty()}", localVarError.statusCode, localVarResponse)
+            }
+            ResponseType.ServerError -> {
+                val localVarError = localVarResponse as ServerError<*>
+                throw ServerException("Server error : ${localVarError.statusCode} ${localVarError.message.orEmpty()} ${localVarError.body}", localVarError.statusCode, localVarResponse)
+            }
+        }
+    }
+
+    /**
+     * GET /v1/data/categories
+     * Read Data categories
+     * List the categories visible to this key. Filter by category, platform or search text.
+     * @param category Catalog category. (optional)
+     * @param platform Catalog platform. (optional)
+     * @param q Catalog q. (optional)
+     * @param limit Catalog limit. (optional)
+     * @param cursor Catalog cursor. (optional)
+     * @return ApiResponse<kotlin.collections.Map<kotlin.String, kotlin.Any>?>
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class)
+    fun dataCategoriesWithHttpInfo(category: kotlin.String?, platform: kotlin.String?, q: kotlin.String?, limit: kotlin.Int?, cursor: kotlin.String?) : ApiResponse<kotlin.collections.Map<kotlin.String, kotlin.Any>?> {
+        val localVariableConfig = dataCategoriesRequestConfig(category = category, platform = platform, q = q, limit = limit, cursor = cursor)
+
+        return request<Unit, kotlin.collections.Map<kotlin.String, kotlin.Any>>(
+            localVariableConfig
+        )
+    }
+
+    /**
+     * To obtain the request config of the operation dataCategories
+     *
+     * @param category Catalog category. (optional)
+     * @param platform Catalog platform. (optional)
+     * @param q Catalog q. (optional)
+     * @param limit Catalog limit. (optional)
+     * @param cursor Catalog cursor. (optional)
+     * @return RequestConfig
+     */
+    fun dataCategoriesRequestConfig(category: kotlin.String?, platform: kotlin.String?, q: kotlin.String?, limit: kotlin.Int?, cursor: kotlin.String?) : RequestConfig<Unit> {
+        val localVariableBody = null
+        val localVariableQuery: MultiValueMap = mutableMapOf<kotlin.String, kotlin.collections.List<kotlin.String>>()
+            .apply {
+                if (category != null) {
+                    put("category", listOf(category.toString()))
+                }
+                if (platform != null) {
+                    put("platform", listOf(platform.toString()))
+                }
+                if (q != null) {
+                    put("q", listOf(q.toString()))
+                }
+                if (limit != null) {
+                    put("limit", listOf(limit.toString()))
+                }
+                if (cursor != null) {
+                    put("cursor", listOf(cursor.toString()))
+                }
+            }
+        val localVariableHeaders: MutableMap<String, String> = mutableMapOf()
+        localVariableHeaders["Accept"] = "application/json"
+
+        return RequestConfig(
+            method = RequestMethod.GET,
+            path = "/v1/data/categories",
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = true,
+            body = localVariableBody
+        )
+    }
+
+    /**
+     * GET /v1/data/methods/{platform}/{method}
+     * Read Data method
+     * Inspect the input and output schemas, page price, limits and examples for one method.
+     * @param platform Platform identifier.
+     * @param method Method identifier.
+     * @return kotlin.collections.Map<kotlin.String, kotlin.Any>
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     * @throws UnsupportedOperationException If the API returns an informational or redirection response
+     * @throws ClientException If the API returns a client error response
+     * @throws ServerException If the API returns a server error response
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class, UnsupportedOperationException::class, ClientException::class, ServerException::class)
+    fun dataMethod(platform: kotlin.String, method: kotlin.String) : kotlin.collections.Map<kotlin.String, kotlin.Any> {
+        val localVarResponse = dataMethodWithHttpInfo(platform = platform, method = method)
+
+        return when (localVarResponse.responseType) {
+            ResponseType.Success -> (localVarResponse as Success<*>).data as kotlin.collections.Map<kotlin.String, kotlin.Any>
+            ResponseType.Informational -> throw UnsupportedOperationException("Client does not support Informational responses.")
+            ResponseType.Redirection -> throw UnsupportedOperationException("Client does not support Redirection responses.")
+            ResponseType.ClientError -> {
+                val localVarError = localVarResponse as ClientError<*>
+                throw ClientException("Client error : ${localVarError.statusCode} ${localVarError.message.orEmpty()}", localVarError.statusCode, localVarResponse)
+            }
+            ResponseType.ServerError -> {
+                val localVarError = localVarResponse as ServerError<*>
+                throw ServerException("Server error : ${localVarError.statusCode} ${localVarError.message.orEmpty()} ${localVarError.body}", localVarError.statusCode, localVarResponse)
+            }
+        }
+    }
+
+    /**
+     * GET /v1/data/methods/{platform}/{method}
+     * Read Data method
+     * Inspect the input and output schemas, page price, limits and examples for one method.
+     * @param platform Platform identifier.
+     * @param method Method identifier.
+     * @return ApiResponse<kotlin.collections.Map<kotlin.String, kotlin.Any>?>
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class)
+    fun dataMethodWithHttpInfo(platform: kotlin.String, method: kotlin.String) : ApiResponse<kotlin.collections.Map<kotlin.String, kotlin.Any>?> {
+        val localVariableConfig = dataMethodRequestConfig(platform = platform, method = method)
+
+        return request<Unit, kotlin.collections.Map<kotlin.String, kotlin.Any>>(
+            localVariableConfig
+        )
+    }
+
+    /**
+     * To obtain the request config of the operation dataMethod
+     *
+     * @param platform Platform identifier.
+     * @param method Method identifier.
+     * @return RequestConfig
+     */
+    fun dataMethodRequestConfig(platform: kotlin.String, method: kotlin.String) : RequestConfig<Unit> {
+        val localVariableBody = null
+        val localVariableQuery: MultiValueMap = mutableMapOf()
+        val localVariableHeaders: MutableMap<String, String> = mutableMapOf()
+        localVariableHeaders["Accept"] = "application/json"
+
+        return RequestConfig(
+            method = RequestMethod.GET,
+            path = "/v1/data/methods/{platform}/{method}".replace("{"+"platform"+"}", platform.also { require(it.matches(Regex("[a-z][a-z0-9_]{0,39}"))) { "Invalid Data platform" } }).replace("{"+"method"+"}", method.also { require(it.matches(Regex("[a-z][a-z0-9_]{0,79}"))) { "Invalid Data method" } }),
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = true,
+            body = localVariableBody
+        )
+    }
+
+    /**
+     * GET /v1/data/methods
+     * Read Data methods
+     * Browse method IDs, prices and delivery status. Planned Social schemas may change before release and have no published price. Only verified entries are available.
+     * @param category Catalog category. (optional)
+     * @param platform Catalog platform. (optional)
+     * @param q Catalog q. (optional)
+     * @param limit Catalog limit. (optional)
+     * @param cursor Catalog cursor. (optional)
+     * @return kotlin.collections.Map<kotlin.String, kotlin.Any>
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     * @throws UnsupportedOperationException If the API returns an informational or redirection response
+     * @throws ClientException If the API returns a client error response
+     * @throws ServerException If the API returns a server error response
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class, UnsupportedOperationException::class, ClientException::class, ServerException::class)
+    fun dataMethods(category: kotlin.String? = null, platform: kotlin.String? = null, q: kotlin.String? = null, limit: kotlin.Int? = null, cursor: kotlin.String? = null) : kotlin.collections.Map<kotlin.String, kotlin.Any> {
+        val localVarResponse = dataMethodsWithHttpInfo(category = category, platform = platform, q = q, limit = limit, cursor = cursor)
+
+        return when (localVarResponse.responseType) {
+            ResponseType.Success -> (localVarResponse as Success<*>).data as kotlin.collections.Map<kotlin.String, kotlin.Any>
+            ResponseType.Informational -> throw UnsupportedOperationException("Client does not support Informational responses.")
+            ResponseType.Redirection -> throw UnsupportedOperationException("Client does not support Redirection responses.")
+            ResponseType.ClientError -> {
+                val localVarError = localVarResponse as ClientError<*>
+                throw ClientException("Client error : ${localVarError.statusCode} ${localVarError.message.orEmpty()}", localVarError.statusCode, localVarResponse)
+            }
+            ResponseType.ServerError -> {
+                val localVarError = localVarResponse as ServerError<*>
+                throw ServerException("Server error : ${localVarError.statusCode} ${localVarError.message.orEmpty()} ${localVarError.body}", localVarError.statusCode, localVarResponse)
+            }
+        }
+    }
+
+    /**
+     * GET /v1/data/methods
+     * Read Data methods
+     * Browse method IDs, prices and delivery status. Planned Social schemas may change before release and have no published price. Only verified entries are available.
+     * @param category Catalog category. (optional)
+     * @param platform Catalog platform. (optional)
+     * @param q Catalog q. (optional)
+     * @param limit Catalog limit. (optional)
+     * @param cursor Catalog cursor. (optional)
+     * @return ApiResponse<kotlin.collections.Map<kotlin.String, kotlin.Any>?>
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class)
+    fun dataMethodsWithHttpInfo(category: kotlin.String?, platform: kotlin.String?, q: kotlin.String?, limit: kotlin.Int?, cursor: kotlin.String?) : ApiResponse<kotlin.collections.Map<kotlin.String, kotlin.Any>?> {
+        val localVariableConfig = dataMethodsRequestConfig(category = category, platform = platform, q = q, limit = limit, cursor = cursor)
+
+        return request<Unit, kotlin.collections.Map<kotlin.String, kotlin.Any>>(
+            localVariableConfig
+        )
+    }
+
+    /**
+     * To obtain the request config of the operation dataMethods
+     *
+     * @param category Catalog category. (optional)
+     * @param platform Catalog platform. (optional)
+     * @param q Catalog q. (optional)
+     * @param limit Catalog limit. (optional)
+     * @param cursor Catalog cursor. (optional)
+     * @return RequestConfig
+     */
+    fun dataMethodsRequestConfig(category: kotlin.String?, platform: kotlin.String?, q: kotlin.String?, limit: kotlin.Int?, cursor: kotlin.String?) : RequestConfig<Unit> {
+        val localVariableBody = null
+        val localVariableQuery: MultiValueMap = mutableMapOf<kotlin.String, kotlin.collections.List<kotlin.String>>()
+            .apply {
+                if (category != null) {
+                    put("category", listOf(category.toString()))
+                }
+                if (platform != null) {
+                    put("platform", listOf(platform.toString()))
+                }
+                if (q != null) {
+                    put("q", listOf(q.toString()))
+                }
+                if (limit != null) {
+                    put("limit", listOf(limit.toString()))
+                }
+                if (cursor != null) {
+                    put("cursor", listOf(cursor.toString()))
+                }
+            }
+        val localVariableHeaders: MutableMap<String, String> = mutableMapOf()
+        localVariableHeaders["Accept"] = "application/json"
+
+        return RequestConfig(
+            method = RequestMethod.GET,
+            path = "/v1/data/methods",
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = true,
+            body = localVariableBody
+        )
+    }
+
+    /**
+     * GET /v1/data/platforms/{platform}
+     * Read Data platform
+     * Look up a platform and its category identifiers. Use the platform filter to list its methods.
+     * @param platform Platform identifier.
+     * @return kotlin.collections.Map<kotlin.String, kotlin.Any>
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     * @throws UnsupportedOperationException If the API returns an informational or redirection response
+     * @throws ClientException If the API returns a client error response
+     * @throws ServerException If the API returns a server error response
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class, UnsupportedOperationException::class, ClientException::class, ServerException::class)
+    fun dataPlatform(platform: kotlin.String) : kotlin.collections.Map<kotlin.String, kotlin.Any> {
+        val localVarResponse = dataPlatformWithHttpInfo(platform = platform)
+
+        return when (localVarResponse.responseType) {
+            ResponseType.Success -> (localVarResponse as Success<*>).data as kotlin.collections.Map<kotlin.String, kotlin.Any>
+            ResponseType.Informational -> throw UnsupportedOperationException("Client does not support Informational responses.")
+            ResponseType.Redirection -> throw UnsupportedOperationException("Client does not support Redirection responses.")
+            ResponseType.ClientError -> {
+                val localVarError = localVarResponse as ClientError<*>
+                throw ClientException("Client error : ${localVarError.statusCode} ${localVarError.message.orEmpty()}", localVarError.statusCode, localVarResponse)
+            }
+            ResponseType.ServerError -> {
+                val localVarError = localVarResponse as ServerError<*>
+                throw ServerException("Server error : ${localVarError.statusCode} ${localVarError.message.orEmpty()} ${localVarError.body}", localVarError.statusCode, localVarResponse)
+            }
+        }
+    }
+
+    /**
+     * GET /v1/data/platforms/{platform}
+     * Read Data platform
+     * Look up a platform and its category identifiers. Use the platform filter to list its methods.
+     * @param platform Platform identifier.
+     * @return ApiResponse<kotlin.collections.Map<kotlin.String, kotlin.Any>?>
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class)
+    fun dataPlatformWithHttpInfo(platform: kotlin.String) : ApiResponse<kotlin.collections.Map<kotlin.String, kotlin.Any>?> {
+        val localVariableConfig = dataPlatformRequestConfig(platform = platform)
+
+        return request<Unit, kotlin.collections.Map<kotlin.String, kotlin.Any>>(
+            localVariableConfig
+        )
+    }
+
+    /**
+     * To obtain the request config of the operation dataPlatform
+     *
+     * @param platform Platform identifier.
+     * @return RequestConfig
+     */
+    fun dataPlatformRequestConfig(platform: kotlin.String) : RequestConfig<Unit> {
+        val localVariableBody = null
+        val localVariableQuery: MultiValueMap = mutableMapOf()
+        val localVariableHeaders: MutableMap<String, String> = mutableMapOf()
+        localVariableHeaders["Accept"] = "application/json"
+
+        return RequestConfig(
+            method = RequestMethod.GET,
+            path = "/v1/data/platforms/{platform}".replace("{"+"platform"+"}", platform.also { require(it.matches(Regex("[a-z][a-z0-9_]{0,39}"))) { "Invalid Data platform" } }),
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = true,
+            body = localVariableBody
+        )
+    }
+
+    /**
+     * GET /v1/data/platforms
+     * Read Data platforms
+     * Find platforms by name or identifier.
+     * @param category Catalog category. (optional)
+     * @param platform Catalog platform. (optional)
+     * @param q Catalog q. (optional)
+     * @param limit Catalog limit. (optional)
+     * @param cursor Catalog cursor. (optional)
+     * @return kotlin.collections.Map<kotlin.String, kotlin.Any>
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     * @throws UnsupportedOperationException If the API returns an informational or redirection response
+     * @throws ClientException If the API returns a client error response
+     * @throws ServerException If the API returns a server error response
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class, UnsupportedOperationException::class, ClientException::class, ServerException::class)
+    fun dataPlatforms(category: kotlin.String? = null, platform: kotlin.String? = null, q: kotlin.String? = null, limit: kotlin.Int? = null, cursor: kotlin.String? = null) : kotlin.collections.Map<kotlin.String, kotlin.Any> {
+        val localVarResponse = dataPlatformsWithHttpInfo(category = category, platform = platform, q = q, limit = limit, cursor = cursor)
+
+        return when (localVarResponse.responseType) {
+            ResponseType.Success -> (localVarResponse as Success<*>).data as kotlin.collections.Map<kotlin.String, kotlin.Any>
+            ResponseType.Informational -> throw UnsupportedOperationException("Client does not support Informational responses.")
+            ResponseType.Redirection -> throw UnsupportedOperationException("Client does not support Redirection responses.")
+            ResponseType.ClientError -> {
+                val localVarError = localVarResponse as ClientError<*>
+                throw ClientException("Client error : ${localVarError.statusCode} ${localVarError.message.orEmpty()}", localVarError.statusCode, localVarResponse)
+            }
+            ResponseType.ServerError -> {
+                val localVarError = localVarResponse as ServerError<*>
+                throw ServerException("Server error : ${localVarError.statusCode} ${localVarError.message.orEmpty()} ${localVarError.body}", localVarError.statusCode, localVarResponse)
+            }
+        }
+    }
+
+    /**
+     * GET /v1/data/platforms
+     * Read Data platforms
+     * Find platforms by name or identifier.
+     * @param category Catalog category. (optional)
+     * @param platform Catalog platform. (optional)
+     * @param q Catalog q. (optional)
+     * @param limit Catalog limit. (optional)
+     * @param cursor Catalog cursor. (optional)
+     * @return ApiResponse<kotlin.collections.Map<kotlin.String, kotlin.Any>?>
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class)
+    fun dataPlatformsWithHttpInfo(category: kotlin.String?, platform: kotlin.String?, q: kotlin.String?, limit: kotlin.Int?, cursor: kotlin.String?) : ApiResponse<kotlin.collections.Map<kotlin.String, kotlin.Any>?> {
+        val localVariableConfig = dataPlatformsRequestConfig(category = category, platform = platform, q = q, limit = limit, cursor = cursor)
+
+        return request<Unit, kotlin.collections.Map<kotlin.String, kotlin.Any>>(
+            localVariableConfig
+        )
+    }
+
+    /**
+     * To obtain the request config of the operation dataPlatforms
+     *
+     * @param category Catalog category. (optional)
+     * @param platform Catalog platform. (optional)
+     * @param q Catalog q. (optional)
+     * @param limit Catalog limit. (optional)
+     * @param cursor Catalog cursor. (optional)
+     * @return RequestConfig
+     */
+    fun dataPlatformsRequestConfig(category: kotlin.String?, platform: kotlin.String?, q: kotlin.String?, limit: kotlin.Int?, cursor: kotlin.String?) : RequestConfig<Unit> {
+        val localVariableBody = null
+        val localVariableQuery: MultiValueMap = mutableMapOf<kotlin.String, kotlin.collections.List<kotlin.String>>()
+            .apply {
+                if (category != null) {
+                    put("category", listOf(category.toString()))
+                }
+                if (platform != null) {
+                    put("platform", listOf(platform.toString()))
+                }
+                if (q != null) {
+                    put("q", listOf(q.toString()))
+                }
+                if (limit != null) {
+                    put("limit", listOf(limit.toString()))
+                }
+                if (cursor != null) {
+                    put("cursor", listOf(cursor.toString()))
+                }
+            }
+        val localVariableHeaders: MutableMap<String, String> = mutableMapOf()
+        localVariableHeaders["Accept"] = "application/json"
+
+        return RequestConfig(
+            method = RequestMethod.GET,
+            path = "/v1/data/platforms",
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = true,
+            body = localVariableBody
+        )
+    }
+
+    /**
      * POST /v1/extract
      * Turn a page into readable content
      * Extracts a public page or supported document, including PDFs with a text layer. A configured renderer can retry dynamic pages. Optional schema requests structured JSON after extraction. Browser actions and OCR are unavailable. Set snapshotAsOf for archive-only extraction with optional summary and highlights. All plans use the same credit rates. The maximum cost is reserved upfront. Missing pages are free. Local fallbacks have no AI surcharge. See usage.credits for the final cost.
@@ -893,6 +1432,8 @@ class FarlookApi(basePath: kotlin.String = defaultBasePath, client: Call.Factory
          @Json(name = "batch_extract") batch_extract("batch_extract"),
          @Json(name = "website_to_markdown") website_to_markdown("website_to_markdown"),
          @Json(name = "ai_readiness") ai_readiness("ai_readiness"),
+         @Json(name = "social") social("social"),
+         @Json(name = "data") `data`("data"),
          @Json(name = "rewind") rewind("rewind"),
          @Json(name = "contents") contents("contents");
 

@@ -10,6 +10,12 @@ All URIs are relative to *https://farlook.invalid*
 | [**contents**](FarlookApi.md#contents) | **POST** /v1/contents | Read archived pages |
 | [**crawl**](FarlookApi.md#crawl) | **POST** /v1/crawl | Read a bounded set of site pages |
 | [**createMonitor**](FarlookApi.md#createMonitor) | **POST** /v1/monitors | Schedule page or site checks |
+| [**dataCall**](FarlookApi.md#dataCall) | **POST** /v1/data/{platform}/{method} | Call a Farlook Data method |
+| [**dataCategories**](FarlookApi.md#dataCategories) | **GET** /v1/data/categories | Read Data categories |
+| [**dataMethod**](FarlookApi.md#dataMethod) | **GET** /v1/data/methods/{platform}/{method} | Read Data method |
+| [**dataMethods**](FarlookApi.md#dataMethods) | **GET** /v1/data/methods | Read Data methods |
+| [**dataPlatform**](FarlookApi.md#dataPlatform) | **GET** /v1/data/platforms/{platform} | Read Data platform |
+| [**dataPlatforms**](FarlookApi.md#dataPlatforms) | **GET** /v1/data/platforms | Read Data platforms |
 | [**extract**](FarlookApi.md#extract) | **POST** /v1/extract | Turn a page into readable content |
 | [**getMonitor**](FarlookApi.md#getMonitor) | **GET** /v1/monitors/{id} | Inspect a monitor and its pages |
 | [**job**](FarlookApi.md#job) | **GET** /v1/jobs/{id} | Get a job and its result |
@@ -318,6 +324,326 @@ Configure bearerAuth:
  - **Content-Type**: application/json
  - **Accept**: application/json
 
+<a id="dataCall"></a>
+# **dataCall**
+> kotlin.collections.Map&lt;kotlin.String, kotlin.Any&gt; dataCall(platform, method, requestBody, idempotencyKey)
+
+Call a Farlook Data method
+
+Check the scope and availability in GET /v1/data/methods/{platform}/{method}. Only methods marked Available accept live requests. Start allows 50 successful Social requests per workspace per UTC month, including pages. Reuse cursors with the same input. Replays outside the permitted retention period return 409.
+
+### Example
+```kotlin
+// Import classes:
+//import io.farlook.sdk.infrastructure.*
+//import io.farlook.sdk.models.*
+
+val apiInstance = FarlookApi()
+val platform : kotlin.String = platform_example // kotlin.String | Platform identifier, e.g. twitter.
+val method : kotlin.String = method_example // kotlin.String | Method identifier, e.g. profile.
+val requestBody : kotlin.collections.Map<kotlin.String, kotlin.Any> = {"username":"example"} // kotlin.collections.Map<kotlin.String, kotlin.Any> |
+val idempotencyKey : kotlin.String = idempotencyKey_example // kotlin.String | Use a unique key per logical operation and reuse it for retries with identical input.
+try {
+    val result : kotlin.collections.Map<kotlin.String, kotlin.Any> = apiInstance.dataCall(platform, method, requestBody, idempotencyKey)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling FarlookApi#dataCall")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling FarlookApi#dataCall")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| **platform** | **kotlin.String**| Platform identifier, e.g. twitter. | |
+| **method** | **kotlin.String**| Method identifier, e.g. profile. | |
+| **requestBody** | [**kotlin.collections.Map&lt;kotlin.String, kotlin.Any&gt;**](kotlin.Any.md)|  | |
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **idempotencyKey** | **kotlin.String**| Use a unique key per logical operation and reuse it for retries with identical input. | [optional] |
+
+### Return type
+
+[**kotlin.collections.Map&lt;kotlin.String, kotlin.Any&gt;**](kotlin.Any.md)
+
+### Authorization
+
+
+Configure bearerAuth:
+    ApiClient.accessToken = ""
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+<a id="dataCategories"></a>
+# **dataCategories**
+> kotlin.collections.Map&lt;kotlin.String, kotlin.Any&gt; dataCategories(category, platform, q, limit, cursor)
+
+Read Data categories
+
+List the categories visible to this key. Filter by category, platform or search text.
+
+### Example
+```kotlin
+// Import classes:
+//import io.farlook.sdk.infrastructure.*
+//import io.farlook.sdk.models.*
+
+val apiInstance = FarlookApi()
+val category : kotlin.String = category_example // kotlin.String | Catalog category.
+val platform : kotlin.String = platform_example // kotlin.String | Catalog platform.
+val q : kotlin.String = q_example // kotlin.String | Catalog q.
+val limit : kotlin.Int = 56 // kotlin.Int | Catalog limit.
+val cursor : kotlin.String = cursor_example // kotlin.String | Catalog cursor.
+try {
+    val result : kotlin.collections.Map<kotlin.String, kotlin.Any> = apiInstance.dataCategories(category, platform, q, limit, cursor)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling FarlookApi#dataCategories")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling FarlookApi#dataCategories")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| **category** | **kotlin.String**| Catalog category. | [optional] |
+| **platform** | **kotlin.String**| Catalog platform. | [optional] |
+| **q** | **kotlin.String**| Catalog q. | [optional] |
+| **limit** | **kotlin.Int**| Catalog limit. | [optional] |
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **cursor** | **kotlin.String**| Catalog cursor. | [optional] |
+
+### Return type
+
+[**kotlin.collections.Map&lt;kotlin.String, kotlin.Any&gt;**](kotlin.Any.md)
+
+### Authorization
+
+
+Configure bearerAuth:
+    ApiClient.accessToken = ""
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="dataMethod"></a>
+# **dataMethod**
+> kotlin.collections.Map&lt;kotlin.String, kotlin.Any&gt; dataMethod(platform, method)
+
+Read Data method
+
+Inspect the input and output schemas, page price, limits and examples for one method.
+
+### Example
+```kotlin
+// Import classes:
+//import io.farlook.sdk.infrastructure.*
+//import io.farlook.sdk.models.*
+
+val apiInstance = FarlookApi()
+val platform : kotlin.String = platform_example // kotlin.String | Platform identifier.
+val method : kotlin.String = method_example // kotlin.String | Method identifier.
+try {
+    val result : kotlin.collections.Map<kotlin.String, kotlin.Any> = apiInstance.dataMethod(platform, method)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling FarlookApi#dataMethod")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling FarlookApi#dataMethod")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| **platform** | **kotlin.String**| Platform identifier. | |
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **method** | **kotlin.String**| Method identifier. | |
+
+### Return type
+
+[**kotlin.collections.Map&lt;kotlin.String, kotlin.Any&gt;**](kotlin.Any.md)
+
+### Authorization
+
+
+Configure bearerAuth:
+    ApiClient.accessToken = ""
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="dataMethods"></a>
+# **dataMethods**
+> kotlin.collections.Map&lt;kotlin.String, kotlin.Any&gt; dataMethods(category, platform, q, limit, cursor)
+
+Read Data methods
+
+Browse method IDs, prices and delivery status. Planned Social schemas may change before release and have no published price. Only verified entries are available.
+
+### Example
+```kotlin
+// Import classes:
+//import io.farlook.sdk.infrastructure.*
+//import io.farlook.sdk.models.*
+
+val apiInstance = FarlookApi()
+val category : kotlin.String = category_example // kotlin.String | Catalog category.
+val platform : kotlin.String = platform_example // kotlin.String | Catalog platform.
+val q : kotlin.String = q_example // kotlin.String | Catalog q.
+val limit : kotlin.Int = 56 // kotlin.Int | Catalog limit.
+val cursor : kotlin.String = cursor_example // kotlin.String | Catalog cursor.
+try {
+    val result : kotlin.collections.Map<kotlin.String, kotlin.Any> = apiInstance.dataMethods(category, platform, q, limit, cursor)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling FarlookApi#dataMethods")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling FarlookApi#dataMethods")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| **category** | **kotlin.String**| Catalog category. | [optional] |
+| **platform** | **kotlin.String**| Catalog platform. | [optional] |
+| **q** | **kotlin.String**| Catalog q. | [optional] |
+| **limit** | **kotlin.Int**| Catalog limit. | [optional] |
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **cursor** | **kotlin.String**| Catalog cursor. | [optional] |
+
+### Return type
+
+[**kotlin.collections.Map&lt;kotlin.String, kotlin.Any&gt;**](kotlin.Any.md)
+
+### Authorization
+
+
+Configure bearerAuth:
+    ApiClient.accessToken = ""
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="dataPlatform"></a>
+# **dataPlatform**
+> kotlin.collections.Map&lt;kotlin.String, kotlin.Any&gt; dataPlatform(platform)
+
+Read Data platform
+
+Look up a platform and its category identifiers. Use the platform filter to list its methods.
+
+### Example
+```kotlin
+// Import classes:
+//import io.farlook.sdk.infrastructure.*
+//import io.farlook.sdk.models.*
+
+val apiInstance = FarlookApi()
+val platform : kotlin.String = platform_example // kotlin.String | Platform identifier.
+try {
+    val result : kotlin.collections.Map<kotlin.String, kotlin.Any> = apiInstance.dataPlatform(platform)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling FarlookApi#dataPlatform")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling FarlookApi#dataPlatform")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **platform** | **kotlin.String**| Platform identifier. | |
+
+### Return type
+
+[**kotlin.collections.Map&lt;kotlin.String, kotlin.Any&gt;**](kotlin.Any.md)
+
+### Authorization
+
+
+Configure bearerAuth:
+    ApiClient.accessToken = ""
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="dataPlatforms"></a>
+# **dataPlatforms**
+> kotlin.collections.Map&lt;kotlin.String, kotlin.Any&gt; dataPlatforms(category, platform, q, limit, cursor)
+
+Read Data platforms
+
+Find platforms by name or identifier.
+
+### Example
+```kotlin
+// Import classes:
+//import io.farlook.sdk.infrastructure.*
+//import io.farlook.sdk.models.*
+
+val apiInstance = FarlookApi()
+val category : kotlin.String = category_example // kotlin.String | Catalog category.
+val platform : kotlin.String = platform_example // kotlin.String | Catalog platform.
+val q : kotlin.String = q_example // kotlin.String | Catalog q.
+val limit : kotlin.Int = 56 // kotlin.Int | Catalog limit.
+val cursor : kotlin.String = cursor_example // kotlin.String | Catalog cursor.
+try {
+    val result : kotlin.collections.Map<kotlin.String, kotlin.Any> = apiInstance.dataPlatforms(category, platform, q, limit, cursor)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling FarlookApi#dataPlatforms")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling FarlookApi#dataPlatforms")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| **category** | **kotlin.String**| Catalog category. | [optional] |
+| **platform** | **kotlin.String**| Catalog platform. | [optional] |
+| **q** | **kotlin.String**| Catalog q. | [optional] |
+| **limit** | **kotlin.Int**| Catalog limit. | [optional] |
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **cursor** | **kotlin.String**| Catalog cursor. | [optional] |
+
+### Return type
+
+[**kotlin.collections.Map&lt;kotlin.String, kotlin.Any&gt;**](kotlin.Any.md)
+
+### Authorization
+
+
+Configure bearerAuth:
+    ApiClient.accessToken = ""
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
 <a id="extract"></a>
 # **extract**
 > Extract200Response extract(extractRequest, idempotencyKey)
@@ -552,7 +878,7 @@ try {
 ### Parameters
 | **limit** | **kotlin.Int**| Page size. | [optional] [default to 50] |
 | **cursor** | **kotlin.String**| Use next_cursor from the previous response. Newest records first. | [optional] |
-| **operation** | **kotlin.String**| Filter by billed operation. | [optional] [enum: search_basic, search_advanced, extract, map, crawl, research, batch_extract, website_to_markdown, ai_readiness, rewind, contents] |
+| **operation** | **kotlin.String**| Filter by billed operation. | [optional] [enum: search_basic, search_advanced, extract, map, crawl, research, batch_extract, website_to_markdown, ai_readiness, social, data, rewind, contents] |
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
 | **statusCode** | **kotlin.Int**| Filter by HTTP status. | [optional] |
